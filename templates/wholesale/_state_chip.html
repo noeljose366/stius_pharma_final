@@ -1,0 +1,1 @@
+{% if state == 'out' %}<span class="chip red">Out of stock</span>{% elif state == 'expired' %}<span class="chip red">Expired</span>{% elif state == 'low' %}<span class="chip amber">Running low</span>{% elif state == 'expiring' %}<span class="chip amber">Expires in {{ days }} days</span>{% else %}<span class="chip green">In stock</span>{% endif %}

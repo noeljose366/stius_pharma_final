@@ -1,0 +1,116 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Forecast{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Next week's stock plan</h1>
+  <div class="head-actions no-print">
+    <a class="btn ghost" href="{% url 'forecast_accuracy' %}?level={{ level }}">How accurate is it?</a>
+  </div>
+</div>
+
+<form class="plan-sentence no-print" method="get" id="plan-form">
+  <p>
+    For the week of <strong>{{ plan.next_monday|date:"d M" }} to {{ plan.next_sunday|date:"d M" }}</strong>,
+    plan stock with a
+    <select name="level" aria-label="Safety cushion">
+      <option value="lean"{% if level == 'lean' %} selected{% endif %}>lean</option>
+      <option value="normal"{% if level == 'normal' %} selected{% endif %}>normal</option>
+      <option value="safe"{% if level == 'safe' %} selected{% endif %}>safe</option>
+    </select>
+    cushion, using the
+    <select name="method" aria-label="Method">
+      <option value="ai"{% if not simple %} selected{% endif %}>AI model</option>
+      <option value="simple"{% if simple %} selected{% endif %}>seasonal average</option>
+    </select>.
+    <button class="btn small js-hide-submit" type="submit">Update</button>
+  </p>
+  <p class="fine cushion-help">A lean cushion covers demand in about 65 of every 100 weeks, normal about 80, safe about 90. A bigger cushion means fewer stock-outs and more cash tied up.</p>
+</form>
+
+{% if plan.why %}<p class="note info">{{ plan.why }}</p>{% endif %}
+
+<section class="plan-summary">
+  <p class="big-line">
+    {% if plan.order_count %}
+      Order <strong>{{ plan.order_count }} product{{ plan.order_count|pluralize }}</strong> from suppliers, about <strong id="order-cost">{{ plan.order_cost|inr:0 }}</strong> at cost.
+      {% if plan.urgent_count %}<span class="urgent">{{ plan.urgent_count }} of them will run out before next week's orders are filled. Order those first.</span>{% endif %}
+    {% else %}
+      Nothing needs ordering. Your stock covers next week's expected orders.
+    {% endif %}
+  </p>
+  {% if plan.outlook %}
+  <p class="fine">Season: {{ plan.season }}.
+    {% for label, pct in plan.outlook %}{{ label }} {% if pct > 0 %}up{% else %}down{% endif %} {{ pct|absval }}%{% if forloop.last %}.{% else %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if plan.order_count %}
+  <p class="plan-actions no-print"><button class="btn" type="button" id="print-order">Print the order list</button>
+    <button class="btn ghost" type="button" id="toggle-all" aria-pressed="false">Show products that need nothing</button></p>
+  {% endif %}
+</section>
+
+{% if chart %}
+<section class="chart-card">
+  <h2 class="first">Weekly demand and the forecast</h2>
+  <p class="fine">Units shipped each week across all products, with the forecast for next week{% if not simple %} from the AI model{% endif %}. The shaded part is the safety cushion.</p>
+  {% include "wholesale/_chart.html" with c=chart %}
+</section>
+{% endif %}
+
+<div class="table-wrap">
+<table class="table restock-table" id="plan-table">
+  <thead><tr>
+    <th scope="col">Product</th>
+    <th scope="col">Status</th>
+    <th scope="col" class="num">In warehouse</th>
+    <th scope="col" class="num">Still to ship this week</th>
+    <th scope="col" class="num">Next week, likely</th>
+    <th scope="col" class="num">Plan for</th>
+    <th scope="col" class="num">Order</th>
+    <th scope="col">Why</th>
+  </tr></thead>
+  <tbody>
+  {% for i in plan.items %}
+    <tr data-status="{{ i.status }}" data-cost="{{ i.cost }}"{% if not i.order_qty %} data-zero="1"{% endif %}>
+      <td class="med"><a class="plain" href="{% url 'forecast_product' i.id %}?level={{ level }}{% if simple %}&amp;method=simple{% endif %}"><strong>{{ i.name }}</strong></a><small>{{ i.supplier|default:i.category }}{% if i.pack_size > 1 %} &middot; packs of {{ i.pack_size }}{% endif %}</small>
+        {% if i.weekly %}
+        <svg class="spark" width="{{ i.weekly|spark_width }}" height="18" role="img" aria-label="Units sold in recent weeks">
+          {% for b in i.weekly|spark %}<rect x="{{ b.x }}" y="{{ b.y }}" width="5" height="{{ b.h }}"{% if b.last %} class="last"{% endif %}/>{% endfor %}
+        </svg>{% endif %}
+      </td>
+      <td>{% if i.status == 'now' %}<span class="chip red">Order now</span>
+          {% elif i.status == 'soon' %}<span class="chip amber">Order</span>
+          {% elif i.status == 'plenty' %}<span class="chip grey">Plenty</span>
+          {% elif i.status == 'nodata' %}<span class="chip grey">No history</span>
+          {% else %}<span class="chip green">Covered</span>{% endif %}
+          {% if i.method == 'ai' %}<small>AI</small>{% endif %}</td>
+      <td class="num">{{ i.stock }}</td>
+      <td class="num">{{ i.this_week_left }}</td>
+      <td class="num">{{ i.likely }}</td>
+      <td class="num">{{ i.plan_for }}</td>
+      <td class="num order">
+        <input type="number" min="0" step="{{ i.pack_size }}" value="{{ i.order_qty }}" data-pack="{{ i.pack_size }}" aria-label="Quantity to order of {{ i.name }}">
+      </td>
+      <td class="why">{{ i.reason }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<details class="how no-print">
+  <summary>How this plan is made</summary>
+  <ol>
+    <li>For each product, a seasonal exponential-smoothing estimate gives a starting point from its recent weekly sales.</li>
+    <li>A gradient boosting model, trained on every product's history at once, learns how far real demand usually moves away from that starting point. It looks at recent weeks, how many retailers bought, the same week last year, the season, and the product group.</li>
+    <li>The cushion is added on top, measured from how wrong the forecast was in recent weeks for that product.</li>
+    <li>Stock still to be shipped this week is subtracted, because next week starts with what is left. The order is rounded up to the supplier's pack size.</li>
+  </ol>
+  <p class="fine">The plan doesn't know about purchase orders you have already placed with suppliers. Subtract anything on its way before you order. You can change any quantity above. Click a product name to see its own chart.</p>
+</details>
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+<script src="{% static 'js/forecast.js' %}"></script>
+{% endblock %}

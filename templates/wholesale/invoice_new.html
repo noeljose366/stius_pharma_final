@@ -1,0 +1,95 @@
+{% extends "wholesale/base.html" %}
+{% block title %}New invoice{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<form id="inv-form" class="builder" method="post" action="{% url 'save_invoice' %}" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="items" id="items-field" value="[]">
+
+  <section class="b-left" aria-label="Retailer and products">
+    <h1>New invoice</h1>
+
+    <div class="field">
+      <label for="retailer">Retailer</label>
+      <select id="retailer" name="retailer_id" required></select>
+    </div>
+    <div id="r-card" class="r-card" hidden></div>
+    <p class="fine"><a href="{% url 'retailer_new' %}?next={% url 'new_invoice' %}">Add a retailer who isn't listed</a></p>
+
+    <div class="field">
+      <label for="search">Products</label>
+      <input id="search" type="search" placeholder="Search by name, generic name or category" autocomplete="off">
+    </div>
+    <p id="finder-hint" class="hint">Click a product to add a pack to the invoice. Enter adds the top match. Press / to come back to this box.</p>
+    <ul id="results" class="results" aria-live="polite"></ul>
+  </section>
+
+  <section class="b-right" aria-label="Invoice">
+    <div class="doc">
+      <header class="doc-head">
+        <h2>Invoice {{ next_no|inv_no }}</h2>
+        <p>{{ now|date:"d M Y" }}</p>
+      </header>
+
+      <button id="copy-last" class="link" type="button" hidden>Copy this retailer's last invoice</button>
+
+      <table class="inv-lines" id="lines-table" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Quantity</th>
+            <th scope="col" class="num">Disc %</th>
+            <th scope="col" class="num">Taxable</th>
+            <th scope="col"><span class="sr-only">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody id="lines"></tbody>
+      </table>
+      <p id="empty-slip" class="empty">Nothing on this invoice yet. Choose a retailer, then search for products and click them to add.</p>
+
+      <dl class="sums">
+        <div><dt>Taxable value</dt><dd id="s-taxable">₹0.00</dd></div>
+        <div id="row-disc"><dt>Discount given</dt><dd id="s-disc">₹0.00</dd></div>
+        <div id="row-cgst"><dt>CGST</dt><dd id="s-cgst">₹0.00</dd></div>
+        <div id="row-sgst"><dt>SGST</dt><dd id="s-sgst">₹0.00</dd></div>
+        <div id="row-igst" hidden><dt>IGST</dt><dd id="s-igst">₹0.00</dd></div>
+        <div><dt>Round off</dt><dd id="s-round">₹0.00</dd></div>
+        <div class="grand"><dt>Invoice total</dt><dd id="s-total">₹0.00</dd></div>
+      </dl>
+
+      <fieldset class="terms">
+        <legend>Payment terms</legend>
+        <label class="seg"><input type="radio" name="terms" value="Cash" checked><span>Paid now</span></label>
+        <label class="seg"><input type="radio" name="terms" value="Credit"><span>On credit</span></label>
+      </fieldset>
+      <div id="mode-row" class="field">
+        <label for="pay-mode">Paid by</label>
+        <select id="pay-mode" name="pay_mode">
+          {% for m in PAYMENT_MODES %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+      <div id="credit-note" class="credit-note" hidden></div>
+
+      <div class="field">
+        <label for="note">Note on the invoice <span class="opt">(optional)</span></label>
+        <input id="note" name="note" maxlength="200" autocomplete="off" placeholder="Transport, order reference, delivery instructions">
+      </div>
+
+      <button id="save-btn" class="btn big" type="submit" disabled>Save invoice</button>
+      <p id="save-why" class="fine save-why"></p>
+      <button id="clear-btn" class="link" type="button" hidden>Clear this invoice</button>
+    </div>
+  </section>
+</form>
+
+<a id="bill-bar" class="bill-bar" href="#inv-form" hidden>
+  <span id="bar-count">Invoice</span><span id="bar-total"></span>
+</a>
+<p id="toast" class="toast" role="status" hidden></p>
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+{{ data|json_script:"inv-data" }}
+<script src="{% static 'js/invoice_new.js' %}"></script>
+{% endblock %}

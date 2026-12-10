@@ -1,0 +1,50 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Forecast accuracy{% endblock %}
+{% block content %}
+<section class="narrow wide-chart">
+  <p class="fine"><a href="{% url 'forecast_view' %}?level={{ level }}">&larr; Back to the plan</a></p>
+  <h1>How accurate is the forecast?</h1>
+
+  {% if not result.ok %}
+    <p class="note info">{{ result.why }}</p>
+  {% else %}
+    <p class="lede">I replayed the last {{ result.weeks }} weeks. For each one, every method forecast {{ result.horizon }} weeks ahead using only what was known at the time, and the answers were compared with what really shipped, across {{ result.points|floatformat:0|default:"0" }} product-weeks.</p>
+
+    {% if chart %}
+    <h2>Forecast against what really shipped</h2>
+    <p class="fine">Total units across all products in each replayed week. The solid line is what shipped; the others are what each method had predicted.</p>
+    {% include "wholesale/_chart.html" with c=chart %}
+    {% endif %}
+
+    <h2>Scores</h2>
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Method</th><th scope="col" class="num">Error</th><th scope="col" class="num">Leans</th></tr></thead>
+      <tbody>
+      {% for t in result.table %}
+        <tr{% if forloop.first %} class="best"{% endif %}>
+          <td><strong>{{ t.name }}</strong>{% if forloop.first %} <span class="chip green">Best here</span>{% endif %}<small>{{ t.note }}</small></td>
+          <td class="num">{{ t.wape|floatformat:1 }}%</td>
+          <td class="num">{{ t.bias|floatformat:1 }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="fine">Error is the total miss divided by the total units sold (WAPE). Lower is better. "Leans" shows whether a method tends to forecast too high (+) or too low (-).</p>
+
+    <h2>What the safety cushion would have done</h2>
+    <p>With the <strong>{{ level }}</strong> cushion, the plan would have covered the real demand in <strong>{{ result.coverage|floatformat:0 }}%</strong> of product-weeks. The shortfall in the other weeks added up to {{ result.short_pct|floatformat:1 }}% of units sold, and the extra stock was {{ result.extra_pct|floatformat:1 }}%.</p>
+    <p class="pills inline">
+      <a href="?level=lean"{% if level == 'lean' %} aria-current="true"{% endif %}>Lean</a>
+      <a href="?level=normal"{% if level == 'normal' %} aria-current="true"{% endif %}>Normal</a>
+      <a href="?level=safe"{% if level == 'safe' %} aria-current="true"{% endif %}>Safe</a>
+    </p>
+
+    {% if result.best != 'gbm' %}
+    <p class="note info">On this history, the AI model isn't the best method right now. It has {{ result.history_weeks }} weeks of invoices to learn from. It needs to have seen each season at least once, and the gap to simple methods is small with about two years of data. Until it wins here, the seasonal average on the Forecast page is a fair choice.</p>
+    {% endif %}
+  {% endif %}
+  <p class="fine">The AI model switches on automatically once there are {{ ai_after }} weeks of invoices.</p>
+</section>
+{% endblock %}

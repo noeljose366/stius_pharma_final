@@ -1,0 +1,88 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Stock{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Stock</h1>
+  <div class="head-actions">
+    <a class="btn ghost" href="{% url 'receive' %}">Receive from supplier</a>
+    <a class="btn" href="{% url 'medicine_new' %}">Add a product</a>
+  </div>
+</div>
+
+<form class="filters" method="get" role="search">
+  <label class="sr-only" for="q">Search stock</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Name, generic, supplier or batch">
+  <input type="hidden" name="show" value="{{ show }}">
+  <button class="btn ghost" type="submit">Search</button>
+  <nav class="pills" aria-label="Filter by state">
+    <a href="?show=all{% if q %}&q={{ q }}{% endif %}"{% if show == 'all' %} aria-current="true"{% endif %}>Everything <b>{{ counts.all }}</b></a>
+    <a href="?show=low{% if q %}&q={{ q }}{% endif %}"{% if show == 'low' %} aria-current="true"{% endif %}>Running low <b>{{ counts.low }}</b></a>
+    <a href="?show=out{% if q %}&q={{ q }}{% endif %}"{% if show == 'out' %} aria-current="true"{% endif %}>Out of stock <b>{{ counts.out }}</b></a>
+    <a href="?show=expiring{% if q %}&q={{ q }}{% endif %}"{% if show == 'expiring' %} aria-current="true"{% endif %}>Expiring soon <b>{{ counts.expiring }}</b></a>
+    <a href="?show=expired{% if q %}&q={{ q }}{% endif %}"{% if show == 'expired' %} aria-current="true"{% endif %}>Expired <b>{{ counts.expired }}</b></a>
+  </nav>
+</form>
+
+{% if meds %}
+<div class="table-wrap">
+<table class="table stock-table">
+  <thead><tr>
+    <th scope="col">Product</th>
+    <th scope="col" class="num">In warehouse</th>
+    <th scope="col" class="num">Minimum</th>
+    <th scope="col" class="num">MRP</th>
+    <th scope="col" class="num">PTR</th>
+    <th scope="col" class="num">GST</th>
+    <th scope="col">Scheme</th>
+    <th scope="col">Batch and expiry</th>
+    <th scope="col">State</th>
+    <th scope="col"><span class="sr-only">Actions</span></th>
+  </tr></thead>
+  <tbody>
+  {% for m in meds %}
+    <tr>
+      <td class="med"><strong>{{ m.name }}</strong><small>{{ m.generic|default:m.category }}{% if m.generic and m.category %} &middot; {{ m.category }}{% endif %}{% if m.supplier %} &middot; {{ m.supplier }}{% endif %}</small></td>
+      <td class="num">
+        <form class="count" method="post" action="{% url 'stock_count' m.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="back" value="{{ request.get_full_path }}">
+          <input type="number" name="stock" min="0" value="{{ m.stock }}" data-original="{{ m.stock }}" aria-label="Units of {{ m.name }} in the warehouse">
+          <button class="btn small count-save" type="submit">Save</button>
+        </form>
+      </td>
+      <td class="num">{{ m.reorder_level }}</td>
+      <td class="num">{{ m.mrp|inr }}</td>
+      <td class="num">{{ m.ptr|inr }}</td>
+      <td class="num">{{ m.gst_rate|floatformat:0 }}%</td>
+      <td>{% if m.scheme_buy %}{{ m.scheme_buy }} + {{ m.scheme_free }}{% else %}-{% endif %}</td>
+      <td>{% if m.batch %}{{ m.batch }}<br>{% endif %}<small>{{ m.expiry|dmy }}</small></td>
+      <td>{% state_chip m %}</td>
+      <td class="row-actions">
+        <a href="{% url 'receive' %}?id={{ m.id }}">Receive</a>
+        <a href="{% url 'medicine_edit' m.id %}">Edit</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="fine">PTR is the price to retailer before GST. After a physical count, change the number under "In warehouse" and press Save. It is logged as a stock count.</p>
+{% else %}
+<section class="empty-state">
+  <h2>{% if q or show != 'all' %}Nothing matches that filter.{% else %}No products yet.{% endif %}</h2>
+  <p>{% if q or show != 'all' %}Try a different search, or <a href="{% url 'stock' %}">clear the filters</a>.{% else %}Add your first product, import a CSV or load sample data from Settings.{% endif %}</p>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('form.count').forEach(function (form) {
+  var input = form.querySelector('input[name="stock"]');
+  input.addEventListener('input', function () {
+    form.classList.toggle('dirty', input.value !== input.dataset.original);
+  });
+});
+</script>
+{% endblock %}

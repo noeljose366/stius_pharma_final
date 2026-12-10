@@ -1,0 +1,22 @@
+{% extends "wholesale/base.html" %}
+{% block header %}
+<header class="topbar portal-bar">
+  <a class="brand" href="{% url 'portal_home' %}">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="brand-name">{{ shop.shop_name }} <small>Retailer ordering</small></span>
+  </a>
+  <nav aria-label="Main">
+    {% with page=request.resolver_match.url_name %}
+    <a href="{% url 'portal_home' %}"{% if page == 'portal_home' %} aria-current="page"{% endif %}>Order</a>
+    <a href="{% url 'portal_orders' %}"{% if page == 'portal_orders' or page == 'portal_order' %} aria-current="page"{% endif %}>My orders</a>
+    <a href="{% url 'portal_invoices' %}"{% if page == 'portal_invoices' or page == 'portal_invoice' %} aria-current="page"{% endif %}>Invoices</a>
+    <a href="{% url 'portal_account' %}"{% if page == 'portal_account' %} aria-current="page"{% endif %}>Account</a>
+    {% endwith %}
+  </nav>
+  <form class="signout" method="post" action="{% url 'portal_logout' %}">
+    {% csrf_token %}
+    <span class="who">{{ request.retailer.name }}</span>
+    <button type="submit">Sign out</button>
+  </form>
+</header>
+{% endblock %}

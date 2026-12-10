@@ -1,0 +1,48 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Retailers{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Retailers</h1>
+  <div class="head-actions"><a class="btn" href="{% url 'retailer_new' %}">Add a retailer</a></div>
+</div>
+
+<form class="filters" method="get" role="search">
+  <label class="sr-only" for="q">Search retailers</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Name, city, phone or GSTIN">
+  <input type="hidden" name="show" value="{{ show }}">
+  <button class="btn ghost" type="submit">Search</button>
+  <nav class="pills" aria-label="Filter retailers">
+    <a href="?show=all{% if q %}&q={{ q }}{% endif %}"{% if show == 'all' %} aria-current="true"{% endif %}>Everyone <b>{{ counts.all }}</b></a>
+    <a href="?show=owing{% if q %}&q={{ q }}{% endif %}"{% if show == 'owing' %} aria-current="true"{% endif %}>Owe us money <b>{{ counts.owing }}</b></a>
+    <a href="?show=overdue{% if q %}&q={{ q }}{% endif %}"{% if show == 'overdue' %} aria-current="true"{% endif %}>Overdue <b>{{ counts.overdue }}</b></a>
+    <a href="?show=over{% if q %}&q={{ q }}{% endif %}"{% if show == 'over' %} aria-current="true"{% endif %}>Over credit limit <b>{{ counts.over }}</b></a>
+  </nav>
+</form>
+
+{% if retailers %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr>
+    <th scope="col">Retailer</th><th scope="col">Type</th><th scope="col">Terms</th>
+    <th scope="col" class="num">Owes</th><th scope="col" class="num">Overdue</th><th scope="col">Last order</th><th scope="col">Online</th>
+  </tr></thead>
+  <tbody>
+  {% for r in retailers %}
+    <tr>
+      <td><a href="{% url 'retailer_view' r.id %}"><strong>{{ r.name }}</strong></a><small>{{ r.city }}{% if r.state %}, {{ r.state }}{% endif %}</small></td>
+      <td>{{ r.kind }}</td>
+      <td>{% if r.credit_limit > 0 %}{{ r.credit_limit|inr:0 }} limit<small>{{ r.credit_days }} days</small>{% else %}Cash only{% endif %}</td>
+      <td class="num">{{ r.outstanding|inr }}{% if r.over_limit %}<small class="bad-text">Over limit</small>{% endif %}</td>
+      <td class="num">{% if r.overdue > 0.005 %}<span class="bad-text">{{ r.overdue|inr }}</span>{% else %}-{% endif %}</td>
+      <td>{% if r.last_order %}{{ r.last_order|dmy }}{% else %}Never{% endif %}</td>
+      <td>{% if r.user and r.user.is_active %}<span class="chip green">Login on</span>{% else %}<span class="chip grey">No login</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<section class="empty-state"><h2>No retailers here.</h2><p>Add the pharmacies and medical stores you supply, or load sample data from <a href="{% url 'settings' %}">Settings</a>.</p></section>
+{% endif %}
+{% endblock %}

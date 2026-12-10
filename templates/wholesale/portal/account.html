@@ -1,0 +1,25 @@
+{% extends "wholesale/portal/base.html" %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>My account</h1>
+  <dl class="kpis">
+    <div class="{% if info.overdue > 0.005 %}bad{% endif %}"><dt>You owe</dt><dd>{{ owed|inr }}</dd><dd class="sub">{% if info.overdue > 0.005 %}{{ info.overdue|inr }} is overdue{% else %}Nothing overdue{% endif %}</dd></div>
+    <div><dt>Credit limit</dt><dd>{% if r.credit_limit > 0 %}{{ r.credit_limit|inr:0 }}{% else %}Cash only{% endif %}</dd><dd class="sub">{% if r.credit_limit > 0 %}{{ available|inr:0 }} available, {{ r.credit_days }} days{% endif %}</dd></div>
+  </dl>
+  {% if info.open %}
+  <h2>Open invoices</h2>
+  <div class="table-wrap"><table class="table compact">
+    <thead><tr><th scope="col">Invoice</th><th scope="col">Due</th><th scope="col" class="num">Open</th></tr></thead>
+    <tbody>{% for o in info.open %}<tr><td>{% if o.id %}<a href="{% url 'portal_invoice' o.id %}">{{ o.id|inv_no }}</a>{% else %}{{ o.label }}{% endif %}</td><td>{{ o.due|dmy }}{% if o.days_over > 0 %} <span class="chip red">{{ o.days_over }} days late</span>{% endif %}</td><td class="num">{{ o.open|inr }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  <h2>Payments we have recorded</h2>
+  {% if payments %}
+  <div class="table-wrap"><table class="table compact"><tbody>
+    {% for p in payments %}<tr><td>{{ p.paid_on|dmy }}</td><td>{{ p.mode }}</td><td class="num">{{ p.amount|inr }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="fine">None yet.</p>{% endif %}
+  <p class="fine">Billing details: {{ shop.shop_name }}{% if shop.bank_details %}, {{ shop.bank_details }}{% endif %}{% if shop.phone %}. Questions? Call {{ shop.phone }}{% endif %}.</p>
+</section>
+{% endblock %}

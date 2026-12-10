@@ -1,0 +1,133 @@
+{% extends base_template %}
+{% block title %}Invoice {{ inv.id|inv_no }}{% endblock %}
+{% block content %}
+<div class="actions no-print">
+  <button class="btn" type="button" onclick="window.print()">Print invoice</button>
+  {% if is_staff %}
+  <a class="btn ghost" href="{% url 'new_invoice' %}?retailer={{ inv.retailer_id }}">Another for this retailer</a>
+  <a class="btn ghost" href="{% url 'invoices' %}">All invoices</a>
+  {% if inv.status == 'active' %}
+  <form method="post" action="{% url 'invoice_cancel' inv.id %}" class="inline-form"
+        onsubmit="return confirm('Cancel this invoice? The goods go back into stock and any payment recorded against it is voided.');">
+    {% csrf_token %}
+    <button class="link danger" type="submit">Cancel this invoice</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <a class="btn ghost" href="{% url 'portal_invoices' %}">All my invoices</a>
+  {% endif %}
+</div>
+
+{% if just_saved %}<p class="note success no-print">Invoice {{ inv.id|inv_no }} saved and stock updated.</p>{% endif %}
+
+<article class="sheet tax-sheet">
+  {% if inv.status != 'active' %}<p class="stamp">Cancelled</p>{% endif %}
+  <header class="sheet-head">
+    <div>
+      <h1>{{ shop.shop_name }}</h1>
+      {% if shop.address %}<p>{{ shop.address }}</p>{% endif %}
+      {% if shop.phone %}<p>Phone {{ shop.phone }}{% if shop.email %} &middot; {{ shop.email }}{% endif %}</p>{% endif %}
+      {% if shop.drug_licence %}<p>Drug licence {{ shop.drug_licence }}</p>{% endif %}
+      {% if shop.gstin %}<p>GSTIN {{ shop.gstin }}</p>{% endif %}
+    </div>
+    <dl class="meta">
+      <div><dt>Tax invoice</dt><dd>{{ inv.id|inv_no }}</dd></div>
+      <div><dt>Date</dt><dd>{{ inv.created_at|dmy }}, {{ inv.created_at|clock }}</dd></div>
+      <div><dt>Terms</dt><dd>{% if inv.terms == 'Cash' %}Cash{% else %}Credit, due {{ inv.due_date|dmy }}{% endif %}</dd></div>
+    </dl>
+  </header>
+
+  <div class="parties">
+    <div>
+      <h3>Billed to</h3>
+      <p><strong>{{ r.name }}</strong></p>
+      {% if r.address %}<p>{{ r.address }}</p>{% endif %}
+      <p>{{ r.city }}{% if r.city and r.state %}, {% endif %}{{ r.state }}</p>
+      {% if r.gstin %}<p>GSTIN {{ r.gstin }}</p>{% endif %}
+      {% if r.drug_licence %}<p>Drug licence {{ r.drug_licence }}</p>{% endif %}
+    </div>
+    <div>
+      <h3>Supply</h3>
+      <p>Place of supply: {{ inv.place_of_supply|default:"-" }}</p>
+      <p>{% if intra %}Within the state: CGST and SGST{% else %}Between states: IGST{% endif %}</p>
+      {% if inv.note %}<p>Note: {{ inv.note }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="table-wrap flat">
+  <table class="table sheet-table">
+    <thead>
+      <tr>
+        <th scope="col">Product</th>
+        <th scope="col">HSN</th>
+        <th scope="col">Batch</th>
+        <th scope="col">Expiry</th>
+        <th scope="col" class="num">Qty</th>
+        <th scope="col" class="num">Free</th>
+        <th scope="col" class="num">MRP</th>
+        <th scope="col" class="num">Rate</th>
+        <th scope="col" class="num">Disc</th>
+        <th scope="col" class="num">GST</th>
+        <th scope="col" class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for it in items %}
+      <tr>
+        <td>{{ it.name }}</td>
+        <td>{{ it.hsn }}</td>
+        <td>{{ it.batch|default:"-" }}</td>
+        <td>{{ it.expiry|dmy }}</td>
+        <td class="num">{{ it.qty }}</td>
+        <td class="num">{% if it.free_qty %}{{ it.free_qty }}{% endif %}</td>
+        <td class="num">{{ it.mrp|inr }}</td>
+        <td class="num">{{ it.rate|inr }}</td>
+        <td class="num">{% if it.disc_pct %}{{ it.disc_pct|floatformat:"-1" }}%{% endif %}</td>
+        <td class="num">{{ it.gst_rate|floatformat:0 }}%</td>
+        <td class="num">{{ it.line_total|inr }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="sheet-foot">
+    <table class="table gst-table">
+      <caption>GST summary</caption>
+      <thead><tr><th scope="col">Rate</th><th scope="col" class="num">Taxable</th>
+        {% if intra %}<th scope="col" class="num">CGST</th><th scope="col" class="num">SGST</th>{% else %}<th scope="col" class="num">IGST</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for t in tax_rows %}
+        <tr><td>{{ t.rate|floatformat:0 }}%</td><td class="num">{{ t.taxable|inr }}</td>
+          {% if intra %}<td class="num">{{ t.tax|half|inr }}</td><td class="num">{{ t.tax|half|inr }}</td>{% else %}<td class="num">{{ t.tax|inr }}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <dl class="sums fixed">
+      <div><dt>Gross value</dt><dd>{{ inv.gross|inr }}</dd></div>
+      {% if inv.discount %}<div><dt>Discount</dt><dd>{{ inv.discount|neg|inr }}</dd></div>{% endif %}
+      <div><dt>Taxable value</dt><dd>{{ inv.taxable|inr }}</dd></div>
+      {% if intra %}
+      <div><dt>CGST</dt><dd>{{ inv.cgst|inr }}</dd></div>
+      <div><dt>SGST</dt><dd>{{ inv.sgst|inr }}</dd></div>
+      {% else %}
+      <div><dt>IGST</dt><dd>{{ inv.igst|inr }}</dd></div>
+      {% endif %}
+      {% if inv.round_off %}<div><dt>Round off</dt><dd>{{ inv.round_off|inr }}</dd></div>{% endif %}
+      <div class="grand"><dt>Invoice total</dt><dd>{{ inv.total|inr }}</dd></div>
+    </dl>
+  </div>
+
+  <p class="in-words">{{ inv.total|words }}</p>
+  {% if inv.status == 'active' %}
+  <p class="paid-line">{% if fully_paid %}Paid in full.{% elif paid > 0 %}{{ paid|inr }} received against this invoice.{% else %}Nothing received against this invoice yet. Payments on account are applied to the oldest invoices first.{% endif %}</p>
+  {% endif %}
+  {% if shop.bank_details %}<p class="sheet-note"><strong>Bank details</strong><br>{{ shop.bank_details }}</p>{% endif %}
+  {% if shop.invoice_note %}<p class="sheet-note">{{ shop.invoice_note }}</p>{% endif %}
+  <p class="sig">For {{ shop.shop_name }}<span>Authorised signatory</span></p>
+</article>
+{% endblock %}
+
+{% block scripts %}
+{% if just_saved %}<script>try { localStorage.removeItem('situs-invoice-draft'); } catch (e) {}</script>{% endif %}
+{% endblock %}

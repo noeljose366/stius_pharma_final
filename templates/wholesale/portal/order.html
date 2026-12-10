@@ -1,0 +1,27 @@
+{% extends "wholesale/portal/base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="fine"><a href="{% url 'portal_orders' %}">&larr; My orders</a></p>
+  <h1>Order #{{ order.id }}</h1>
+  <p>Placed {{ order.created_at|dmy }} {{ order.created_at|clock }}. Payment: {{ order.terms|lower }}.
+    {% if order.status == 'placed' %}<span class="chip amber">Waiting for us</span>
+    {% elif order.status == 'invoiced' %}<span class="chip green">Invoiced</span>
+    {% elif order.status == 'rejected' %}<span class="chip red">Declined</span>
+    {% else %}<span class="chip grey">Cancelled</span>{% endif %}</p>
+  {% if order.status == 'invoiced' and order.invoice_id %}<p class="note success">Your invoice is ready: <a href="{% url 'portal_invoice' order.invoice_id %}">{{ order.invoice_id|inv_no }}</a>. Quantities may differ from what you asked for if stock was short.</p>{% endif %}
+  {% if order.status == 'rejected' %}<p class="note error">We couldn't accept this order.{% if order.reply %} Our note: {{ order.reply }}{% endif %}</p>{% endif %}
+  {% if order.note %}<p class="fine">Your note: {{ order.note }}</p>{% endif %}
+  <div class="table-wrap">
+  <table class="table compact">
+    <thead><tr><th scope="col">Product</th><th scope="col" class="num">Quantity asked</th></tr></thead>
+    <tbody>{% for it in items %}<tr><td>{{ it.medicine.name }}</td><td class="num">{{ it.qty }}</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% if order.status == 'placed' %}
+  <form method="post" action="{% url 'portal_order_cancel' order.id %}" onsubmit="return confirm('Cancel this order?');">
+    {% csrf_token %}<button class="btn ghost" type="submit">Cancel this order</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

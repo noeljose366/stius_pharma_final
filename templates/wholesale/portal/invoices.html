@@ -1,0 +1,19 @@
+{% extends "wholesale/portal/base.html" %}
+{% block title %}My invoices{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>My invoices</h1>
+  {% if invoices %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Terms</th><th scope="col" class="num">Total</th></tr></thead>
+    <tbody>
+    {% for i in invoices %}
+      <tr{% if i.status != 'active' %} class="muted-row"{% endif %}><td><a href="{% url 'portal_invoice' i.id %}">{{ i.id|inv_no }}</a></td><td>{{ i.created_at|dmy }}</td><td>{{ i.terms }}</td><td class="num">{{ i.total|inr }}{% if i.status != 'active' %} <small>cancelled</small>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="fine">No invoices yet.</p>{% endif %}
+</section>
+{% endblock %}

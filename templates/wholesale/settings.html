@@ -1,0 +1,78 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Settings</h1>
+
+  <h2>Business details</h2>
+  <p class="fine">These appear on every printed tax invoice. Your state decides whether a sale is CGST and SGST or IGST.</p>
+  <form method="post" action="{% url 'settings_shop' %}" class="form-grid">
+    {% csrf_token %}
+    <div class="field wide-field">
+      <label for="shop_name">Business name</label>
+      <input id="shop_name" name="shop_name" value="{{ shop.shop_name }}" required>
+    </div>
+    <div class="field wide-field">
+      <label for="address">Address</label>
+      <input id="address" name="address" value="{{ shop.address }}">
+    </div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" value="{{ shop.phone }}"></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" value="{{ shop.email }}"></div>
+    <div class="field"><label for="drug_licence">Drug licence number</label><input id="drug_licence" name="drug_licence" value="{{ shop.drug_licence }}"></div>
+    <div class="field"><label for="gstin">GSTIN</label><input id="gstin" name="gstin" value="{{ shop.gstin }}" maxlength="15"></div>
+    <div class="field"><label for="state">Your state</label>
+      <select id="state" name="state">{% for s in STATES %}<option{% if shop.state == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="invoice_prefix">Invoice number prefix</label><input id="invoice_prefix" name="invoice_prefix" value="{{ shop.invoice_prefix }}" maxlength="8"></div>
+    <div class="field wide-field"><label for="bank_details">Bank details for payments</label>
+      <input id="bank_details" name="bank_details" value="{{ shop.bank_details }}" placeholder="Bank, account number, IFSC"></div>
+    <div class="field wide-field"><label for="invoice_note">Line at the bottom of each invoice</label><input id="invoice_note" name="invoice_note" value="{{ shop.invoice_note }}"></div>
+    <div class="form-actions wide-field"><button class="btn" type="submit">Save business details</button></div>
+  </form>
+
+  <h2>Password</h2>
+  <form method="post" action="{% url 'settings_password' %}" class="form-grid">
+    {% csrf_token %}
+    <div class="field wide-field">
+      <label for="current">Current password</label>
+      <input id="current" name="current" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="field">
+      <label for="new">New password</label>
+      <input id="new" name="new" type="password" autocomplete="new-password" minlength="6" required>
+    </div>
+    <div class="field">
+      <label for="again">New password again</label>
+      <input id="again" name="again" type="password" autocomplete="new-password" minlength="6" required>
+    </div>
+    <div class="form-actions wide-field"><button class="btn" type="submit">Change password</button></div>
+  </form>
+
+  <h2>Add many at once</h2>
+  <p>Instead of typing products or retailers one by one, upload a CSV file. The sample files in <code>wholesale/data/</code> show the columns; only <b>name</b> is required. Names that already exist are skipped.</p>
+  <form method="post" action="{% url 'settings_import' %}" enctype="multipart/form-data" class="form-grid">
+    {% csrf_token %}
+    <div class="field"><label for="kind">What is in the file</label>
+      <select id="kind" name="kind"><option value="medicines">Medicines</option><option value="retailers">Retailers</option></select></div>
+    <div class="field"><label for="file">CSV file</label><input id="file" name="file" type="file" accept=".csv,text/csv" required></div>
+    <div class="form-actions wide-field"><button class="btn ghost" type="submit">Import</button></div>
+  </form>
+
+  <h2>Online ordering</h2>
+  <p>{{ portal_logins }} retailer{{ portal_logins|pluralize }} can currently sign in at <code>/shop/login/</code> to order. Open a retailer's page to create or reset their login.</p>
+
+  <h2>Backup</h2>
+  <p>Everything lives in one file on this computer. Download a copy now and then and keep it somewhere safe.</p>
+  <p><a class="btn ghost" href="{% url 'settings_backup' %}">Download a backup</a></p>
+
+  <h2>Sample data</h2>
+  {% if can_demo %}
+  <p>Fill the system with 64 real medicines, 40 fictional retailers and two years of generated invoices and payments, so you can try the Forecast and Sales pages. This only works while the system is empty.</p>
+  <form method="post" action="{% url 'settings_demo' %}">
+    {% csrf_token %}
+    <button class="btn ghost" type="submit">Load sample data</button>
+  </form>
+  {% else %}
+  <p class="fine">Sample data can only be loaded into an empty system. To start over, stop the app, delete <code>db.sqlite3</code>, then run <code>python manage.py migrate</code> again.</p>
+  {% endif %}
+</section>
+{% endblock %}

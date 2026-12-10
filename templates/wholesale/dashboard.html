@@ -1,0 +1,127 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ today|date:"l, d F" }}</h1>
+  <div class="head-actions">
+    <a class="btn ghost" href="{% url 'sales' %}">Sales graphs</a>
+    <a class="btn" href="{% url 'new_invoice' %}">New invoice</a>
+  </div>
+</div>
+
+{% if not have_data %}
+<section class="empty-state">
+  <h2>Nothing to show yet.</h2>
+  <p>Add your <a href="{% url 'stock' %}">products</a> and <a href="{% url 'retailers' %}">retailers</a>, then start invoicing, and this page fills in. Or <a href="{% url 'settings' %}">load sample data</a> to look around first.</p>
+</section>
+{% else %}
+<dl class="kpis">
+  <div>
+    <dt>Invoiced today</dt>
+    <dd>{{ today_total|inr:0 }}</dd>
+    <dd class="sub">{{ today_count }} invoice{{ today_count|pluralize }}</dd>
+  </div>
+  <div>
+    <dt>Invoiced this month</dt>
+    <dd>{{ month_total|inr:0 }}</dd>
+    <dd class="sub">{% if month_diff is not None %}{% if month_diff >= 0 %}Up{% else %}Down{% endif %} {{ month_diff_abs }}% on the same days last month{% else %}No sales in the same days last month{% endif %}</dd>
+  </div>
+  <div>
+    <dt>Owed to you</dt>
+    <dd>{{ receivable|inr:0 }}</dd>
+    <dd class="sub"><a href="{% url 'retailers' %}?show=owing">See who owes what</a></dd>
+  </div>
+  <div class="{% if overdue_count %}bad{% endif %}">
+    <dt>Overdue</dt>
+    <dd>{{ overdue|inr:0 }}</dd>
+    <dd class="sub">{% if overdue_count %}{{ overdue_count }} retailer{{ overdue_count|pluralize }} past their due date{% else %}Nobody is late{% endif %}</dd>
+  </div>
+</dl>
+
+<div class="today">
+  <section class="today-main">
+    <figure class="chart">
+      <figcaption>Invoiced over the last 14 days. The last 7 days add up to {{ week_total|inr:0 }}.</figcaption>
+      <svg viewBox="0 0 {{ chart_w }} {{ chart_total_h }}" role="img" aria-label="Bar chart of daily invoice totals for the last 14 days">
+        <line x1="0" x2="{{ chart_w }}" y1="{{ chart_h }}.5" y2="{{ chart_h }}.5" class="axis"/>
+        {% for d in days %}
+          <rect x="{{ d.x }}" y="{{ d.y }}" width="32" height="{{ d.h }}" rx="2" class="bar{% if d.is_today %} today{% endif %}">
+            <title>{{ d.date|date:"D d M" }}: {{ d.total|inr:0 }} from {{ d.count }} invoices</title>
+          </rect>
+          <text x="{{ d.tx }}" y="{{ chart_h|add:16 }}" text-anchor="middle" class="tick">{{ d.date|date:"d" }}</text>
+          <text x="{{ d.tx }}" y="{{ chart_h|add:31 }}" text-anchor="middle" class="tick dim">{{ d.date|date:"D" }}</text>
+        {% endfor %}
+      </svg>
+    </figure>
+
+    <h2>Latest invoices</h2>
+    {% if recent %}
+    <table class="table compact">
+      <tbody>
+      {% for i in recent %}
+        <tr{% if i.status != 'active' %} class="muted-row"{% endif %}>
+          <td><a href="{% url 'invoice_view' i.id %}">{{ i.id|inv_no }}</a></td>
+          <td>{{ i.created_at|dmy }}, {{ i.created_at|clock }}</td>
+          <td>{{ i.retailer.name }}<small>{{ i.retailer.city }}</small></td>
+          <td class="num">{{ i.total|inr }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="fine">No invoices yet.</p>{% endif %}
+
+    {% if due %}
+    <h2>Probably ready to reorder</h2>
+    <p class="fine">Based on how often each retailer usually orders. A quick call now may win the order before a competitor does.</p>
+    <table class="table compact">
+      <thead><tr><th scope="col">Retailer</th><th scope="col" class="num">Usually orders every</th><th scope="col" class="num">Last ordered</th><th scope="col" class="num">A typical order</th></tr></thead>
+      <tbody>
+      {% for d in due %}
+        <tr>
+          <td><a href="{% url 'retailer_view' d.id %}">{{ d.name }}</a><small>{{ d.city }}</small></td>
+          <td class="num">{{ d.usual }} days</td>
+          <td class="num">{{ d.since }} days ago</td>
+          <td class="num">{{ d.typical|inr:0 }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+
+  <aside class="today-side" aria-label="Needs attention">
+    <h2>Needs your attention</h2>
+    <ul class="briefing">
+      {% if waiting_orders %}<li class="red"><a href="{% url 'orders' %}">{{ waiting_order_text }}</a></li>{% endif %}
+      {% if overdue_count %}<li class="red"><a href="{% url 'retailers' %}?show=overdue">{{ overdue|inr:0 }} is overdue across {{ overdue_count }} retailer{{ overdue_count|pluralize }}.</a></li>{% endif %}
+      {% if plan.urgent_count %}<li class="red"><a href="{% url 'forecast_view' %}">{{ plan.urgent_count }} product{{ plan.urgent_count|pluralize }} will run short before next week's demand is met.</a></li>{% endif %}
+      {% if out %}<li class="red"><a href="{% url 'stock' %}?show=out">{{ out }} {{ out|pluralize:"is,are" }} out of stock.</a></li>{% endif %}
+      {% if expired %}<li class="red"><a href="{% url 'stock' %}?show=expired">{{ expired }} expired product{{ expired|pluralize }} still in the warehouse.</a></li>{% endif %}
+      {% if low %}<li class="amber"><a href="{% url 'stock' %}?show=low">{{ low }} {{ low|pluralize:"is,are" }} below the minimum stock level.</a></li>{% endif %}
+      {% if expiring %}<li class="amber"><a href="{% url 'stock' %}?show=expiring">{{ expiring }} expire{{ expiring|pluralize }} within {{ EXPIRY_WINDOW_DAYS }} days. Push them to retailers first.</a></li>{% endif %}
+      {% if plan.order_count and not plan.urgent_count %}<li class="green"><a href="{% url 'forecast_view' %}">{{ plan.order_count }} to order for next week, about {{ plan.order_cost|inr:0 }}.</a></li>{% endif %}
+      {% if not waiting_orders and not overdue_count and not plan.urgent_count and not out and not expired and not low and not expiring and not plan.order_count %}<li class="green">Nothing needs attention right now.</li>{% endif %}
+    </ul>
+
+    {% if worst %}
+    <h2>Furthest behind on payment</h2>
+    <ol class="toplist">
+      {% for w in worst %}
+        <li><span><a href="{% url 'retailer_view' w.id %}">{{ w.name }}</a><small>Oldest due {{ w.oldest|dmy }}</small></span><b>{{ w.overdue|inr:0 }}</b></li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+
+    <h2>Moving fastest this week</h2>
+    {% if top_sellers %}
+    <ol class="toplist">
+      {% for t in top_sellers %}
+        <li><span>{{ t.name }}</span><b>{{ t.units }}</b></li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="fine">Nothing shipped in the last 7 days.</p>{% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

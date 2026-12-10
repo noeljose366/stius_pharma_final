@@ -1,0 +1,35 @@
+{% extends "wholesale/portal/base.html" %}
+{% block title %}Review your order{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="fine"><a href="{% url 'portal_home' %}">&larr; Change quantities</a></p>
+  <h1>Review your order</h1>
+  <div class="table-wrap">
+  <table class="table compact">
+    <thead><tr><th scope="col">Product</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Free</th><th scope="col" class="num">Rate</th><th scope="col" class="num">With GST</th></tr></thead>
+    <tbody>
+    {% for x in rows %}
+      <tr><td>{{ x.m.name }}</td><td class="num">{{ x.qty }}</td><td class="num">{{ x.free|default:"-" }}</td><td class="num">{{ x.rate|inr }}</td><td class="num">{{ x.amount|inr }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="4" scope="row" class="num">Order total (rounded)</th><td class="num"><b>{{ totals.total|inr:0 }}</b></td></tr></tfoot>
+  </table>
+  </div>
+  <p class="fine">Taxable value {{ totals.taxable|inr }}, GST {{ totals.gst|inr }}. Final stock and prices are confirmed on your invoice.</p>
+
+  <form method="post" action="{% url 'portal_place' %}" class="form-grid">
+    {% csrf_token %}
+    <input type="hidden" name="items" value="{{ items_json }}">
+    <fieldset class="field wide-field">
+      <legend>How will you pay?</legend>
+      {% if can_credit %}
+      <label class="radio"><input type="radio" name="terms" value="Credit"{% if credit_ok %} checked{% endif %}> On credit. You have {{ available|inr:0 }} available.</label>
+      {% endif %}
+      <label class="radio"><input type="radio" name="terms" value="Cash"{% if not credit_ok or not can_credit %} checked{% endif %}> Pay now, on delivery or by transfer</label>
+      {% if can_credit and not credit_ok %}<p class="note info">This order is above your available credit, so only paying now is possible.</p>{% endif %}
+    </fieldset>
+    <div class="field wide-field"><label for="note">Note for us <span class="opt">(optional)</span></label><input id="note" name="note" maxlength="200"></div>
+    <div class="form-actions wide-field"><button class="btn" type="submit">Send order</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "wholesale/base.html" %}
+{% block title %}{% if is_new %}Add a product{% else %}Edit product{% endif %}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{% if is_new %}Add a product{% else %}Edit {{ medicine.name }}{% endif %}</h1>
+  {% for e in errors %}<p class="note error">{{ e }}</p>{% endfor %}
+
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    <div class="field wide-field"><label for="name">Name and strength</label>
+      <input id="name" name="name" value="{{ med.name|default:'' }}" required autofocus placeholder="Paracetamol 650 mg, strip of 15"></div>
+    <div class="field"><label for="generic">Generic name</label><input id="generic" name="generic" value="{{ med.generic|default:'' }}"></div>
+    <div class="field"><label for="category">Category</label>
+      <input id="category" name="category" value="{{ med.category|default:'' }}" list="cats">
+      <datalist id="cats">{% for c in cats %}<option value="{{ c }}">{% endfor %}</datalist>
+      <small>The forecast uses this to pick a seasonal pattern, for example "Cough and cold" or "Hydration".</small></div>
+    <div class="field"><label for="supplier">Supplier or company</label>
+      <input id="supplier" name="supplier" value="{{ med.supplier|default:'' }}" list="sups">
+      <datalist id="sups">{% for s in sups %}<option value="{{ s }}">{% endfor %}</datalist></div>
+    <div class="field"><label for="pack_size">Supplier ships in multiples of</label>
+      <input id="pack_size" name="pack_size" type="number" min="1" value="{{ med.pack_size|default:1 }}">
+      <small>The Forecast page rounds order quantities to this, and the invoice stepper moves by it.</small></div>
+
+    <div class="field"><label for="hsn">HSN code</label><input id="hsn" name="hsn" value="{{ med.hsn|default:'3004' }}" maxlength="10"></div>
+    <div class="field"><label for="gst_rate">GST rate</label>
+      <select id="gst_rate" name="gst_rate">{% for g in GST_RATES %}<option value="{{ g }}"{% if med.gst_rate == g %} selected{% endif %}>{{ g }}%</option>{% endfor %}</select>
+      <small>Check the current rate and HSN code for each product with your CA. They change.</small></div>
+
+    <div class="field"><label for="mrp">MRP (each)</label>
+      <input id="mrp" name="mrp" type="number" min="0" step="0.01" value="{{ med.mrp|floatformat:'2u' }}" required inputmode="decimal"></div>
+    <div class="field"><label for="ptr">Price to retailer, PTR (each, before GST)</label>
+      <input id="ptr" name="ptr" type="number" min="0" step="0.01" value="{{ med.ptr|floatformat:'2u' }}" required inputmode="decimal"></div>
+    <div class="field"><label for="cost">Your cost (each, before GST)</label>
+      <input id="cost" name="cost" type="number" min="0" step="0.01" value="{{ med.cost|floatformat:'2u' }}" inputmode="decimal"></div>
+    <div class="field"><label>Scheme <span class="opt">(optional)</span></label>
+      <div class="scheme-row">Buy <input name="scheme_buy" type="number" min="0" value="{% if med.scheme_buy %}{{ med.scheme_buy }}{% endif %}" aria-label="Scheme: buy this many"> get <input name="scheme_free" type="number" min="0" value="{% if med.scheme_free %}{{ med.scheme_free }}{% endif %}" aria-label="Scheme: this many free"> free</div></div>
+
+    {% if is_new %}
+    <div class="field"><label for="stock">Stock you have now</label><input id="stock" name="stock" type="number" min="0" value="{{ med.stock }}"></div>
+    {% else %}
+    <div class="field"><label>Stock in the warehouse</label>
+      <p class="static">{{ med.stock }} <a href="{% url 'stock' %}">Change it with a count on the Stock page</a></p></div>
+    {% endif %}
+    <div class="field"><label for="reorder_level">Warn me when stock drops to</label>
+      <input id="reorder_level" name="reorder_level" type="number" min="0" value="{{ med.reorder_level }}"></div>
+    <div class="field"><label for="batch">Batch number</label><input id="batch" name="batch" value="{{ med.batch|default:'' }}"></div>
+    <div class="field"><label for="expiry">Expiry date</label><input id="expiry" name="expiry" type="date" value="{{ med.expiry|date:'Y-m-d' }}"></div>
+
+    <div class="form-actions wide-field">
+      <button class="btn" type="submit">{% if is_new %}Add to stock{% else %}Save changes{% endif %}</button>
+      <a class="btn ghost" href="{% url 'stock' %}">Cancel</a>
+    </div>
+  </form>
+
+  {% if not is_new %}
+  <form method="post" action="{% url 'medicine_remove' medicine.id %}" class="remove-form"
+        onsubmit="return confirm('Remove this product from your stock list? Past invoices will still show it.');">
+    {% csrf_token %}
+    <button class="link danger" type="submit">Remove this product</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

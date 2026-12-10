@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Overview{% endblock %} | {{ shop.shop_name }}</title>
+  <meta name="description" content="Invoicing, stock, online orders and demand planning for {{ shop.shop_name }}.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script>document.documentElement.className = 'js';</script>
+</head>
+<body data-today="{{ today_iso }}">
+  <a class="skip" href="#content">Skip to content</a>
+  {% with page=request.resolver_match.url_name %}
+  {% block header %}
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="brand-name">{{ shop.shop_name }}</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="{% url 'dashboard' %}"{% if page == 'dashboard' %} aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'new_invoice' %}"{% if page == 'new_invoice' %} aria-current="page"{% endif %}>New invoice</a>
+      <a href="{% url 'orders' %}"{% if page == 'orders' or page == 'order_detail' %} aria-current="page"{% endif %}>Orders{% if new_orders %} <b class="count-badge">{{ new_orders }}</b>{% endif %}</a>
+      <a href="{% url 'invoices' %}"{% if page == 'invoices' or page == 'invoice_view' %} aria-current="page"{% endif %}>Invoices</a>
+      <a href="{% url 'retailers' %}"{% if page == 'retailers' or page == 'retailer_new' or page == 'retailer_edit' or page == 'retailer_view' %} aria-current="page"{% endif %}>Retailers</a>
+      <a href="{% url 'stock' %}"{% if page == 'stock' or page == 'medicine_new' or page == 'medicine_edit' or page == 'receive' %} aria-current="page"{% endif %}>Stock</a>
+      <a href="{% url 'sales' %}"{% if page == 'sales' %} aria-current="page"{% endif %}>Sales</a>
+      <a href="{% url 'forecast_view' %}"{% if page == 'forecast_view' or page == 'forecast_accuracy' or page == 'forecast_product' %} aria-current="page"{% endif %}>Forecast</a>
+      <a href="{% url 'settings' %}"{% if page == 'settings' %} aria-current="page"{% endif %}>Settings</a>
+    </nav>
+    <form class="signout" method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <span class="who">{{ user_name }}</span>
+      <button type="submit">Sign out</button>
+    </form>
+  </header>
+  {% endblock %}
+  {% endwith %}
+
+  <main id="content" class="{% block mainclass %}{% endblock %}">
+    {% if messages %}
+    <div class="notes" role="status">
+      {% for message in messages %}<p class="note {{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

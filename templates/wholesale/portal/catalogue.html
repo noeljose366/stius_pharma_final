@@ -1,0 +1,61 @@
+{% extends "wholesale/portal/base.html" %}
+{% block title %}Order{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Place an order</h1><p class="fine">Prices are what you pay per unit before GST. Enter quantities, then review.</p></div>
+  <div class="account-strip">
+    <span>You owe <b>{{ owed|inr:0 }}</b></span>
+    <span>{% if r.credit_limit > 0 %}Credit available <b>{{ available|inr:0 }}</b>{% else %}Cash purchases only{% endif %}</span>
+  </div>
+</div>
+
+<form class="filters" method="get" role="search">
+  <label class="sr-only" for="q">Search products</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search name, generic or company">
+  <label class="sr-only" for="category">Group</label>
+  <select id="category" name="category" onchange="this.form.submit()">
+    <option value="">All groups</option>
+    {% for c in cats %}<option{% if c == category %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn ghost" type="submit">Search</button>
+</form>
+
+<form method="post" action="{% url 'portal_review' %}" id="order-form">
+  {% csrf_token %}
+  <div class="table-wrap">
+  <table class="table catalogue">
+    <thead><tr><th scope="col">Product</th><th scope="col" class="num">MRP</th><th scope="col" class="num">Your price</th><th scope="col">Scheme</th><th scope="col">Availability</th><th scope="col" class="num">Quantity</th></tr></thead>
+    <tbody>
+    {% for m in meds %}
+      <tr>
+        <td class="med"><strong>{{ m.name }}</strong><small>{{ m.generic|default:m.category }}{% if m.supplier %} &middot; {{ m.supplier }}{% endif %} &middot; GST {{ m.gst_rate|floatformat:0 }}%</small></td>
+        <td class="num">{{ m.mrp|inr }}</td>
+        <td class="num">{{ m.ptr|inr }}</td>
+        <td>{% if m.scheme_buy %}Buy {{ m.scheme_buy }}, get {{ m.scheme_free }} free{% else %}-{% endif %}</td>
+        <td><span class="chip {% if m.avail_cls == 'ok' %}green{% elif m.avail_cls == 'low' %}amber{% else %}red{% endif %}">{{ m.avail }}</span></td>
+        <td class="num order"><input type="number" min="0" name="qty_{{ m.id }}" data-id="{{ m.id }}" inputmode="numeric" aria-label="Quantity of {{ m.name }}"{% if m.stock <= 0 %} disabled{% endif %}></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="fine">No products match that search.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="order-bar">
+    <p><span id="line-count">0</span> products, about <b id="est-total">₹0</b> before GST and scheme.</p>
+    <div>
+      {% if again %}<button class="btn ghost" type="button" id="again">Same as my last order</button>{% endif %}
+      <button class="btn" type="submit" id="review-btn">Review order</button>
+    </div>
+  </div>
+</form>
+{{ data|json_script:"cat-data" }}
+{{ again|json_script:"again-data" }}
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+<script src="{% static 'js/portal.js' %}"></script>
+{% endblock %}

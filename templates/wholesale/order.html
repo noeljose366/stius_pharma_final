@@ -1,0 +1,73 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<p class="fine"><a href="{% url 'orders' %}">&larr; All orders</a></p>
+<div class="page-head">
+  <div>
+    <h1>Order #{{ order.id }} from {{ r.name }}</h1>
+    <p class="fine">Placed {{ order.created_at|dmy }} {{ order.created_at|clock }} &middot; wants to pay by <b>{{ order.terms|lower }}</b>{% if order.note %} &middot; note: {{ order.note }}{% endif %}</p>
+  </div>
+  <div>
+    {% if order.status == 'placed' %}<span class="chip amber">Waiting</span>
+    {% elif order.status == 'invoiced' %}<span class="chip green">Invoiced</span>
+    {% elif order.status == 'rejected' %}<span class="chip red">Declined</span>
+    {% else %}<span class="chip grey">Cancelled by retailer</span>{% endif %}
+  </div>
+</div>
+
+<dl class="kpis">
+  <div class="{% if info.overdue > 0.005 %}bad{% endif %}"><dt>They owe</dt><dd>{{ info.outstanding|default:0|inr:0 }}</dd><dd class="sub">{{ info.overdue|default:0|inr:0 }} overdue</dd></div>
+  <div><dt>Credit available</dt><dd>{% if r.credit_limit > 0 %}{{ available|inr:0 }}{% else %}Cash only{% endif %}</dd><dd class="sub">Limit {{ r.credit_limit|inr:0 }}, {{ r.credit_days }} days</dd></div>
+</dl>
+
+{% if order.status == 'invoiced' and order.invoice_id %}
+  <p class="note success">Invoiced as <a href="{% url 'invoice_view' order.invoice_id %}">{{ order.invoice_id|inv_no }}</a>.</p>
+{% elif order.status == 'rejected' %}
+  <p class="note info">Declined{% if order.reply %}: {{ order.reply }}{% endif %}</p>
+{% endif %}
+
+{% if order.status == 'placed' %}
+<form method="post" action="{% url 'order_invoice' order.id %}">
+  {% csrf_token %}
+{% endif %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Product</th><th scope="col" class="num">Ordered</th><th scope="col" class="num">In stock</th><th scope="col" class="num">PTR</th>{% if order.status == 'placed' %}<th scope="col" class="num">Qty to invoice</th>{% endif %}<th scope="col">Stock check</th></tr></thead>
+  <tbody>
+  {% for ln in lines %}
+    <tr>
+      <td class="med"><strong>{{ ln.m.name }}</strong><small>{{ ln.m.supplier }}{% if ln.free %} &middot; scheme adds {{ ln.free }} free{% endif %}</small></td>
+      <td class="num">{{ ln.it.qty }}</td>
+      <td class="num">{{ ln.m.stock }}</td>
+      <td class="num">{{ ln.m.ptr|inr }}</td>
+      {% if order.status == 'placed' %}
+      <td class="num order"><input type="number" min="0" name="qty_{{ ln.it.pk }}" value="{{ ln.suggest }}" aria-label="Quantity of {{ ln.m.name }} to invoice"></td>
+      {% endif %}
+      <td>{% if ln.can %}<span class="chip green">Enough</span>{% elif ln.suggest > 0 %}<span class="chip amber">Only {{ ln.suggest }} fit</span>{% else %}<span class="chip red">Out of stock</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if order.status == 'placed' %}
+  <div class="form-grid">
+    <div class="field"><label for="terms">Payment terms</label>
+      <select id="terms" name="terms"><option value="Credit"{% if order.terms == 'Credit' %} selected{% endif %}>Credit</option><option value="Cash"{% if order.terms == 'Cash' %} selected{% endif %}>Cash (paid now)</option></select></div>
+    <div class="field"><label for="pay_mode">If cash, paid by</label>
+      <select id="pay_mode" name="pay_mode">{% for m in PAYMENT_MODES %}<option>{{ m }}</option>{% endfor %}</select></div>
+    <div class="form-actions wide-field"><button class="btn" type="submit">Create GST invoice</button></div>
+  </div>
+</form>
+<p class="fine">Quantities are already trimmed to what is in stock. Set a quantity to 0 to leave a product out. GST, scheme and the credit limit are applied when the invoice is created.</p>
+
+<h2>Or decline it</h2>
+<form method="post" action="{% url 'order_decline' order.id %}" class="portal-form">
+  {% csrf_token %}
+  <label for="reply" class="sr-only">Note to the retailer</label>
+  <input id="reply" name="reply" maxlength="200" placeholder="Note to the retailer (optional)">
+  <button class="btn ghost" type="submit">Decline order</button>
+</form>
+{% endif %}
+{% endblock %}

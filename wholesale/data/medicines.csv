@@ -1,0 +1,65 @@
+name,generic,category,supplier,pack_size,mrp,gst_rate,hsn,scheme_buy,scheme_free,weekly_demand,stock_weeks,shelf_days
+"Dolo 650 tablets, strip of 15",Paracetamol 650 mg,Pain and fever,Micro Labs,10,33,5,3004,10,1,1900,3.5,540
+"Crocin Advance 500, strip of 15",Paracetamol 500 mg,Pain and fever,GSK Consumer (Haleon),10,24,5,3004,0,0,900,4.0,520
+"Combiflam, strip of 20",Ibuprofen + paracetamol,Pain and fever,Sanofi,10,47,5,3004,0,0,1100,3.0,500
+"Brufen 400, strip of 15",Ibuprofen 400 mg,Pain and fever,Abbott,10,37,5,3004,0,0,500,5.0,480
+"Zerodol-P, strip of 10",Aceclofenac + paracetamol,Pain and fever,Ipca Laboratories,10,105,5,3004,10,1,650,3.5,460
+"Meftal-Spas, strip of 10",Mefenamic acid + dicyclomine,Pain and fever,Blue Cross Laboratories,10,46,5,3004,0,0,420,4.0,470
+"Volini pain relief gel, 30 g",Diclofenac gel,Pain and fever,Sun Pharma,10,125,5,3004,0,0,260,4.5,600
+"Moov pain relief ointment, 50 g",Pain balm,Pain and fever,Reckitt,10,175,5,3004,0,0,140,5.0,700
+"Augmentin 625 Duo, strip of 10",Amoxicillin + clavulanic acid,Antibiotics,GSK Pharmaceuticals,10,200,5,3004,0,0,420,4.0,330
+"Azithral 500, strip of 5",Azithromycin 500 mg,Antibiotics,Alembic Pharmaceuticals,10,120,5,3004,10,1,520,4.0,420
+"Zifi 200, strip of 10",Cefixime 200 mg,Antibiotics,FDC Ltd,10,112,5,3004,0,0,330,4.0,400
+"Taxim-O 200, strip of 10",Cefixime 200 mg,Antibiotics,Alkem Laboratories,10,110,5,3004,0,0,300,4.0,410
+"Ciplox 500, strip of 10",Ciprofloxacin 500 mg,Antibiotics,Cipla,10,75,5,3004,0,0,260,4.0,450
+"Metrogyl 400, strip of 15",Metronidazole 400 mg,Antibiotics,J B Chemicals,10,25,5,3004,0,0,380,4.0,500
+"Doxycycline 100 mg capsules, strip of 10",Doxycycline,Antibiotics,Lupin,10,60,5,3004,0,0,240,4.0,400
+"Pan 40, strip of 15",Pantoprazole 40 mg,Stomach,Alkem Laboratories,10,155,5,3004,10,1,1250,3.0,520
+"Pan-D capsules, strip of 15",Pantoprazole + domperidone,Stomach,Alkem Laboratories,10,205,5,3004,0,0,700,3.0,500
+"Omez 20, strip of 10",Omeprazole 20 mg,Stomach,Dr. Reddy's Laboratories,10,58,5,3004,0,0,800,3.5,520
+"Digene gel, 200 ml",Antacid gel,Stomach,Abbott,10,128,5,3004,0,0,260,4.5,700
+"Cyclopam, strip of 10",Dicyclomine + paracetamol,Stomach,Indoco Remedies,10,40,5,3004,0,0,330,4.0,500
+"Domstal 10, strip of 10",Domperidone 10 mg,Stomach,Torrent Pharma,10,38,5,3004,0,0,520,3.5,500
+"Ondem 4, strip of 10",Ondansetron 4 mg,Stomach,Alkem Laboratories,10,50,5,3004,0,0,300,4.0,520
+"Electral ORS powder, 21.8 g",Oral rehydration salts,Hydration,FDC Ltd,20,22,5,3004,20,2,700,1.5,720
+"Zinc sulphate 20 mg dispersible, strip of 10",Zinc sulphate,Hydration,Mankind Pharma,10,42,5,3004,0,0,240,2.0,540
+"Enerzal energy drink powder, 200 g",Glucose and electrolytes,Hydration,FDC Ltd,10,165,5,2106,0,0,130,3.5,540
+"Okacet, strip of 10",Cetirizine 10 mg,Allergy and cold,Cipla,20,23,5,3004,20,2,950,2.0,520
+"Allegra 120, strip of 10",Fexofenadine 120 mg,Allergy and cold,Sanofi,10,215,5,3004,0,0,300,3.5,480
+"Montair-LC, strip of 10",Montelukast + levocetirizine,Allergy and cold,Cipla,10,205,5,3004,0,0,560,2.5,430
+"Sinarest, strip of 10",Paracetamol + phenylephrine + CPM,Allergy and cold,Centaur Pharmaceuticals,10,52,5,3004,0,0,560,2.0,480
+"Ascoril LS syrup, 100 ml",Ambroxol + levosalbutamol + guaifenesin,Cough and cold,Glenmark,10,118,5,3004,0,0,450,2.0,420
+"Benadryl cough formula, 150 ml",Diphenhydramine + ammonium chloride,Cough and cold,Kenvue (Johnson & Johnson),10,115,5,3004,0,0,330,2.0,520
+"Strepsils lozenges, pack of 8",Amylmetacresol + dichlorobenzyl alcohol,Cough and cold,Reckitt,20,40,5,3004,0,0,420,2.5,600
+Asthalin inhaler 100 mcg,Salbutamol inhaler,Cough and cold,Cipla,10,155,5,3004,0,0,160,4.0,540
+"Glycomet 500 SR, strip of 20",Metformin 500 mg SR,Diabetes,USV,10,40,5,3004,10,1,1000,4.0,560
+"Glycomet-GP 2, strip of 15",Metformin + glimepiride,Diabetes,USV,10,140,5,3004,0,0,380,4.0,520
+"Glimestar-M2, strip of 10",Glimepiride + metformin,Diabetes,Mankind Pharma,10,135,5,3004,0,0,330,4.0,520
+"Accu-Chek Active test strips, box of 50",Glucose test strips,Diabetes,Roche Diabetes Care,5,1000,12,3822,0,0,70,3.0,300
+"Telma 40, strip of 15",Telmisartan 40 mg,Heart and blood pressure,Glenmark,10,220,5,3004,0,0,560,3.0,520
+"Amlokind-5, strip of 15",Amlodipine 5 mg,Heart and blood pressure,Mankind Pharma,10,38,5,3004,0,0,760,3.5,540
+"Atorva 10, strip of 15",Atorvastatin 10 mg,Heart and blood pressure,Zydus Lifesciences,10,105,5,3004,0,0,640,4.5,540
+"Ecosprin 75, strip of 14",Aspirin 75 mg,Heart and blood pressure,USV,10,6,5,3004,0,0,900,4.0,600
+"Clopitab 75, strip of 15",Clopidogrel 75 mg,Heart and blood pressure,Lupin,10,100,5,3004,0,0,330,4.5,520
+"Losar 50, strip of 15",Losartan 50 mg,Heart and blood pressure,Unichem Laboratories,10,70,5,3004,0,0,450,3.5,520
+Omron HEM-7120 blood pressure monitor,BP monitor,Devices,Omron Healthcare,1,2650,18,9018,0,0,9,6.0,
+"Thyronorm 50 mcg, bottle of 120",Levothyroxine 50 mcg,Thyroid,Abbott,5,215,5,3004,0,0,240,3.0,420
+"Eltroxin 50 mcg, bottle of 120",Levothyroxine 50 mcg,Thyroid,GSK Pharmaceuticals,5,175,5,3004,0,0,130,3.5,420
+"Becosules capsules, strip of 20",Vitamin B complex + C,Vitamins,Pfizer,10,50,5,3004,0,0,520,3.5,540
+"Limcee 500 chewable, strip of 15",Vitamin C 500 mg,Vitamins,Abbott,10,28,5,3004,0,0,600,3.0,540
+"Shelcal 500, strip of 15",Calcium + vitamin D3,Vitamins,Elder Pharmaceuticals,10,112,5,3004,0,0,420,4.0,540
+"Zincovit, strip of 15",Multivitamin + zinc,Vitamins,Apex Laboratories,10,105,5,3004,0,0,430,3.5,540
+"Neurobion Forte, strip of 30",Vitamin B1 + B6 + B12,Vitamins,P&G Health,10,42,5,3004,0,0,380,4.0,540
+"Uprise-D3 60K, strip of 4","Cholecalciferol 60,000 IU",Vitamins,Alkem Laboratories,10,150,5,3004,10,1,460,3.5,480
+"Evion 400, strip of 10",Vitamin E 400 mg,Vitamins,P&G Health,10,38,5,3004,0,0,240,4.0,540
+"Folvite 5 mg, strip of 20",Folic acid,Vitamins,Pfizer,10,30,5,3004,0,0,260,4.0,540
+"Candid cream, 30 g",Clotrimazole,Skin,Glenmark,10,135,5,3004,0,0,230,4.0,540
+"Soframycin skin cream, 30 g",Framycetin,First aid,Sanofi,10,55,5,3004,0,0,200,4.5,600
+"Betadine ointment 5%, 20 g",Povidone iodine,First aid,Win-Medicare,10,95,5,3004,0,0,200,4.5,600
+"Dettol antiseptic liquid, 250 ml",Chloroxylenol,First aid,Reckitt,10,135,18,3808,0,0,190,5.0,900
+"Surgical cotton roll, 100 g",Cotton,First aid,Southern Surgicals and Pharma,10,55,5,3005,0,0,170,8.0,
+"Crepe bandage, 6 cm",Bandage,First aid,Southern Surgicals and Pharma,10,62,12,3005,0,0,120,7.0,
+Digital thermometer,Clinical thermometer,Devices,Southern Surgicals and Pharma,5,185,12,9025,0,0,60,6.0,
+"Surgical mask, box of 50",3-ply masks,Devices,Southern Surgicals and Pharma,5,190,12,6307,0,0,90,6.0,
+"Nexito 10, strip of 10",Escitalopram 10 mg,Mental health,Sun Pharma,10,135,5,3004,0,0,200,4.0,480
+"Refresh Tears eye drops, 10 ml",Carboxymethylcellulose,Eye and ear,AbbVie (Allergan),10,155,5,3004,0,0,120,5.0,480

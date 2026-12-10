@@ -1,0 +1,41 @@
+name,kind,address,city,state,size,days_between_orders,credit_days,credit_limit,days_late
+Jayanagar Health Pharmacy,Pharmacy,"4th Block, Jayanagar",Bengaluru,Karnataka,1.5,4,30,450000,3
+Malleshwaram Medicals,Medical store,"8th Cross, Malleshwaram",Bengaluru,Karnataka,1.2,5,30,200000,0
+Indiranagar Care Pharmacy,Pharmacy,"100 Feet Road, Indiranagar",Bengaluru,Karnataka,1.6,4,30,500000,6
+Koramangala Wellness Pharmacy,Pharmacy,"5th Block, Koramangala",Bengaluru,Karnataka,1.7,3,45,800000,5
+Whitefield Family Pharmacy,Pharmacy,"ITPL Main Road, Whitefield",Bengaluru,Karnataka,1.3,5,30,350000,14
+Yelahanka Medical Hall,Medical store,"Bypass Road, Yelahanka",Bengaluru,Karnataka,0.8,7,30,150000,2
+Basavanagudi Drug House,Medical store,"Gandhi Bazaar, Basavanagudi",Bengaluru,Karnataka,0.9,6,15,100000,-2
+Rajajinagar Medico,Medical store,"Dr Rajkumar Road, Rajajinagar",Bengaluru,Karnataka,1.0,6,30,180000,0
+BTM Layout Pharma Point,Pharmacy,"2nd Stage, BTM Layout",Bengaluru,Karnataka,1.1,5,30,250000,9
+HSR Health Mart,Pharmacy,"Sector 2, HSR Layout",Bengaluru,Karnataka,1.2,5,30,300000,4
+Marathahalli Medicals,Medical store,"Outer Ring Road, Marathahalli",Bengaluru,Karnataka,0.9,7,30,150000,12
+Electronic City Pharmacy,Pharmacy,"Phase 1, Electronic City",Bengaluru,Karnataka,1.0,6,30,220000,0
+Hebbal Lake Pharmacy,Pharmacy,"Bellary Road, Hebbal",Bengaluru,Karnataka,0.8,7,30,120000,8
+Peenya Industrial Clinic Pharmacy,Clinic,"2nd Stage, Peenya",Bengaluru,Karnataka,0.4,12,0,0,0
+Banashankari Medicals,Medical store,"2nd Stage, Banashankari",Bengaluru,Karnataka,0.8,7,30,130000,3
+Vijayanagar Drug Centre,Medical store,"Magadi Road, Vijayanagar",Bengaluru,Karnataka,0.6,9,15,70000,0
+Sanjaynagar Medico,Medical store,"RMV Extension, Sanjaynagar",Bengaluru,Karnataka,0.5,10,0,0,0
+Kengeri Village Pharmacy,Pharmacy,"Mysore Road, Kengeri",Bengaluru,Karnataka,0.7,8,15,80000,5
+St Johns Road Hospital Pharmacy,Hospital pharmacy,Ejipura Main Road,Bengaluru,Karnataka,2.4,3,45,1800000,9
+Cauvery Hospital Pharmacy,Hospital pharmacy,"Vijayanagar, Mysuru",Mysuru,Karnataka,2.0,3,45,1400000,6
+Mysuru Devaraja Medicals,Medical store,Devaraja Mohalla,Mysuru,Karnataka,0.9,7,30,140000,4
+Vidyaranyapuram Pharmacy,Pharmacy,Vidyaranyapuram,Mysuru,Karnataka,0.8,7,30,110000,0
+Mangaluru Hampankatta Pharma,Pharmacy,Hampankatta,Mangaluru,Karnataka,1.2,5,30,260000,7
+Kadri Medical Stores,Medical store,Kadri Main Road,Mangaluru,Karnataka,0.7,8,30,90000,15
+Hubballi Deshpande Nagar Pharmacy,Pharmacy,Deshpande Nagar,Hubballi,Karnataka,1.0,6,30,200000,10
+Vidyanagar Medico Hubballi,Medical store,Vidyanagar,Hubballi,Karnataka,0.7,8,30,90000,0
+Belagavi Camp Pharmacy,Pharmacy,Camp Area,Belagavi,Karnataka,0.9,7,30,150000,6
+Tumakuru Bus Stand Medicals,Medical store,Near Bus Stand,Tumakuru,Karnataka,0.8,7,30,120000,12
+SS Puram Pharmacy Tumakuru,Pharmacy,SS Puram,Tumakuru,Karnataka,0.7,8,30,100000,0
+Hassan Salagame Road Medicals,Medical store,Salagame Road,Hassan,Karnataka,0.7,8,30,90000,20
+Mandya Vinayaka Drug House,Medical store,VV Road,Mandya,Karnataka,0.6,9,30,80000,10
+Kolar Gold Fields Medical Hall,Medical store,Robertsonpet,Kolar,Karnataka,0.6,9,30,60000,0
+Chikkaballapur Town Pharmacy,Pharmacy,BB Road,Chikkaballapur,Karnataka,0.7,8,30,80000,3
+Davangere PJ Extension Pharmacy,Pharmacy,PJ Extension,Davangere,Karnataka,0.8,7,30,110000,8
+Shivamogga Gopala Medicals,Medical store,Gopala Gowda Badavane,Shivamogga,Karnataka,0.7,8,30,90000,0
+Ramanagara Silk City Medicals,Medical store,MG Road,Ramanagara,Karnataka,0.5,10,15,60000,4
+Hosur SIPCOT Pharmacy,Pharmacy,"SIPCOT Phase 2, Hosur",Hosur,Tamil Nadu,1.0,6,30,450000,6
+Krishnagiri Town Medicals,Medical store,Royakottai Road,Krishnagiri,Tamil Nadu,0.7,8,30,150000,0
+Chittoor Gandhi Road Pharmacy,Pharmacy,Gandhi Road,Chittoor,Andhra Pradesh,0.9,7,30,200000,13
+Kasaragod Malabar Medicals,Medical store,Old Bus Stand Road,Kasaragod,Kerala,0.6,9,15,60000,0

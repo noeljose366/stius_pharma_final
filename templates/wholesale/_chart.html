@@ -1,0 +1,26 @@
+{# Draws one chart built by wholesale/charts.py #}
+<figure class="chart-fig">
+  <svg class="cs" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="{{ c.aria }}">
+    {% for t in c.yticks %}
+      <line x1="{{ c.pad_l }}" x2="{{ c.w|add:'-16' }}" y1="{{ t.y }}" y2="{{ t.y }}" class="grid"/>
+      <text x="{{ c.pad_l|add:'-8' }}" y="{{ t.y }}" text-anchor="end" dominant-baseline="middle" class="tick">{{ t.label }}</text>
+    {% endfor %}
+    {% for a in c.areas %}<polygon points="{{ a.points }}" class="{{ a.cls }}"/>{% endfor %}
+    {% for b in c.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" class="{{ b.cls }}"><title>{{ b.title }}</title></rect>{% endfor %}
+    {% for m in c.marks %}
+      <line x1="{{ m.x }}" x2="{{ m.x }}" y1="10" y2="{{ c.base }}" class="mark-line"/>
+      <text x="{{ m.x }}" y="8" text-anchor="middle" class="tick strong">{{ m.label }}</text>
+    {% endfor %}
+    {% for l in c.lines %}
+      {% for p in l.paths %}<polyline points="{{ p }}" class="line {{ l.cls }}{% if l.dash %} dashed{% endif %}"/>{% endfor %}
+      {% for d in l.dots %}<circle cx="{{ d.x }}" cy="{{ d.y }}" r="3" class="dot {{ l.cls }}"><title>{{ d.title }}</title></circle>{% endfor %}
+    {% endfor %}
+    <line x1="{{ c.pad_l }}" x2="{{ c.w|add:'-16' }}" y1="{{ c.base }}" y2="{{ c.base }}" class="axis"/>
+    {% for t in c.xticks %}<text x="{{ t.x }}" y="{{ c.base|add:'18' }}" text-anchor="middle" class="tick">{{ t.label }}</text>{% endfor %}
+  </svg>
+  {% if c.legend %}
+  <figcaption class="legend">
+    {% for k in c.legend %}<span><i class="sw {{ k.cls }}{% if k.dash %} dashed{% endif %} {{ k.kind }}"></i>{{ k.name }}</span>{% endfor %}
+  </figcaption>
+  {% endif %}
+</figure>

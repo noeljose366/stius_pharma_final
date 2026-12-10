@@ -1,0 +1,24 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block header %}{% endblock %}
+{% block mainclass %}signin-page{% endblock %}
+{% block content %}
+<section class="signin">
+  <div class="signin-brand">
+    <span class="mark big" aria-hidden="true"></span>
+    <h1>{{ shop.shop_name }}</h1>
+    <p>Invoices, stock, online orders and next week's demand for your retailers.</p>
+  </div>
+  <form method="post" class="signin-form">
+    {% csrf_token %}
+    {% if error %}<p class="note error">{{ error }}</p>{% endif %}
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="fine">First time here? Use <b>admin</b> and <b>admin123</b>, then change the password under Settings.</p>
+    <p class="fine">Own a pharmacy or medical store? <a href="{% url 'portal_login' %}">Sign in to order online</a>.</p>
+  </form>
+</section>
+{% endblock %}

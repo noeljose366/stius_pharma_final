@@ -1,0 +1,40 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Online orders{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Online orders</h1></div>
+<p class="lede">Retailers place these from their own login at <code>/shop/</code>. Open one, check stock, and turn it into a GST invoice, or decline it with a note.</p>
+
+<nav class="pills" aria-label="Filter orders">
+  <a href="?show=placed"{% if show == 'placed' %} aria-current="true"{% endif %}>Waiting <b>{{ counts.placed }}</b></a>
+  <a href="?show=invoiced"{% if show == 'invoiced' %} aria-current="true"{% endif %}>Invoiced <b>{{ counts.invoiced }}</b></a>
+  <a href="?show=rejected"{% if show == 'rejected' %} aria-current="true"{% endif %}>Declined <b>{{ counts.rejected }}</b></a>
+  <a href="?show=cancelled"{% if show == 'cancelled' %} aria-current="true"{% endif %}>Cancelled <b>{{ counts.cancelled }}</b></a>
+  <a href="?show=all"{% if show == 'all' %} aria-current="true"{% endif %}>All <b>{{ all_count }}</b></a>
+</nav>
+
+{% if orders %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col">Retailer</th><th scope="col" class="num">Lines</th><th scope="col" class="num">Units</th><th scope="col">Pay</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="{% url 'order_detail' o.id %}">#{{ o.id }}</a></td>
+      <td>{{ o.created_at|dmy }} <small>{{ o.created_at|clock }}</small></td>
+      <td><a href="{% url 'retailer_view' o.retailer_id %}">{{ o.retailer.name }}</a></td>
+      <td class="num">{{ o.lines }}</td><td class="num">{{ o.units }}</td>
+      <td>{{ o.terms }}</td>
+      <td>{% if o.status == 'placed' %}<span class="chip amber">Waiting</span>
+          {% elif o.status == 'invoiced' %}<span class="chip green">Invoiced</span>{% if o.invoice_id %} <a href="{% url 'invoice_view' o.invoice_id %}">{{ o.invoice_id|inv_no }}</a>{% endif %}
+          {% elif o.status == 'rejected' %}<span class="chip red">Declined</span>
+          {% else %}<span class="chip grey">Cancelled</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<section class="empty-state"><h2>No orders here.</h2><p>When a retailer orders online, it will appear in the Waiting list.</p></section>
+{% endif %}
+{% endblock %}

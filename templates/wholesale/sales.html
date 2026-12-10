@@ -1,0 +1,41 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Sales{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Sales</h1></div>
+{% if not has_data %}
+<section class="empty-state"><h2>No sales yet.</h2><p>Create an invoice, or load the sample data from Settings, and the graphs will appear here.</p></section>
+{% else %}
+<dl class="kpis">
+  <div><dt>This month</dt><dd>{{ this_month|inr:0 }}</dd><dd class="sub">Last month {{ last_month|inr:0 }}</dd></div>
+  <div><dt>Last 90 days</dt><dd>{{ total90.s|default:0|inr:0 }}</dd><dd class="sub">{{ total90.n }} invoice{{ total90.n|pluralize }}</dd></div>
+</dl>
+
+<section class="chart-card">
+  <h2 class="first">Sales by month</h2>
+  <p class="fine">Invoice value including GST, last 24 months. Cancelled invoices are left out.</p>
+  {% include "wholesale/_chart.html" with c=month_chart %}
+</section>
+
+<section class="chart-card">
+  <h2>Sales by week</h2>
+  <p class="fine">The last 26 full weeks. This is the same weekly history the AI forecast learns from.</p>
+  {% include "wholesale/_chart.html" with c=week_chart %}
+</section>
+
+<div class="three-col">
+  <section>
+    <h2>By product group (90 days)</h2>
+    <ul class="bars">{% for g in by_group %}<li><span>{{ g.medicine__category|default:"Other" }}</span><i style="width:{{ g.pct }}%"></i><b>{{ g.v|inr:0 }}</b></li>{% endfor %}</ul>
+  </section>
+  <section>
+    <h2>Top products (90 days)</h2>
+    <ul class="bars">{% for p in top_products %}<li><span><a href="{% url 'forecast_product' p.medicine_id %}">{{ p.name }}</a></span><i style="width:{{ p.pct }}%"></i><b>{{ p.v|inr:0 }}</b></li>{% endfor %}</ul>
+  </section>
+  <section>
+    <h2>Top retailers (90 days)</h2>
+    <ul class="bars">{% for t in top_retailers %}<li><span><a href="{% url 'retailer_view' t.retailer_id %}">{{ t.retailer__name }}</a></span><i style="width:{{ t.pct }}%"></i><b>{{ t.v|inr:0 }}</b></li>{% endfor %}</ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

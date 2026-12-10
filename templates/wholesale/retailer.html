@@ -1,0 +1,129 @@
+{% extends "wholesale/base.html" %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ r.name }}</h1>
+    <p class="fine">{{ r.kind }}{% if r.city %} &middot; {{ r.city }}{% endif %}{% if r.state %}, {{ r.state }}{% endif %}{% if r.gstin %} &middot; GSTIN {{ r.gstin }}{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn ghost" href="{% url 'retailer_edit' r.id %}">Edit details</a>
+    <a class="btn" href="{% url 'new_invoice' %}?retailer={{ r.id }}">New invoice</a>
+  </div>
+</div>
+
+{% if open_orders %}<p class="note info"><a href="{% url 'orders' %}">{{ r.name }} has {{ open_orders }} online order{{ open_orders|pluralize }} waiting.</a></p>{% endif %}
+
+<dl class="kpis">
+  <div class="{% if info.overdue > 0.005 %}bad{% endif %}"><dt>They owe</dt><dd>{{ info.outstanding|inr }}</dd>
+    <dd class="sub">{% if info.overdue > 0.005 %}{{ info.overdue|inr }} is overdue{% elif info.outstanding > 0.005 %}Nothing overdue{% else %}All settled{% endif %}</dd></div>
+  <div><dt>Credit limit</dt><dd>{% if r.credit_limit > 0 %}{{ r.credit_limit|inr:0 }}{% else %}Cash only{% endif %}</dd>
+    <dd class="sub">{% if r.credit_limit > 0 %}{{ available|inr:0 }} still available, {{ r.credit_days }} days{% else %}Credit invoices are blocked{% endif %}</dd></div>
+  <div><dt>Last 90 days</dt><dd>{{ stats.value|inr:0 }}</dd><dd class="sub">{{ stats.n }} invoice{{ stats.n|pluralize }}</dd></div>
+  <div><dt>Contact</dt><dd class="small">{{ r.contact|default:"-" }}</dd><dd class="sub">{{ r.phone|default:"No phone saved" }}</dd></div>
+</dl>
+
+<div class="today">
+  <section class="today-main" id="account">
+    <h2 class="first">Account</h2>
+    {% if info.open %}
+    <div class="table-wrap">
+    <table class="table compact">
+      <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Due</th><th scope="col" class="num">Total</th><th scope="col" class="num">Open</th><th scope="col">Age</th></tr></thead>
+      <tbody>
+      {% for o in info.open %}
+        <tr>
+          <td>{% if o.id %}<a href="{% url 'invoice_view' o.id %}">{{ o.id|inv_no }}</a>{% else %}{{ o.label }}{% endif %}</td>
+          <td>{{ o.date|dmy }}</td><td>{{ o.due|dmy }}</td>
+          <td class="num">{{ o.total|inr }}</td><td class="num">{{ o.open|inr }}</td>
+          <td>{% if o.days_over > 0 %}<span class="chip red">{{ o.days_over }} days late</span>{% else %}<span class="chip grey">Due in {{ o.days_over|neg|rounded }} days</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}<p class="fine">No open invoices.{% if info.advance > 0 %} They have {{ info.advance|inr }} paid in advance.{% endif %}</p>{% endif %}
+
+    <h2>Record a payment</h2>
+    <form method="post" action="{% url 'retailer_payment' r.id %}" class="form-grid pay-form">
+      {% csrf_token %}
+      <div class="field"><label for="amount">Amount received (₹)</label>
+        <input id="amount" name="amount" type="number" min="0.01" step="0.01" required inputmode="decimal"
+          {% if info.outstanding > 0.005 %}value="{{ info.outstanding|floatformat:'2u' }}"{% endif %}></div>
+      <div class="field"><label for="mode">Paid by</label>
+        <select id="mode" name="mode">{% for m in PAYMENT_MODES %}<option>{{ m }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="paid_on">Date</label><input id="paid_on" name="paid_on" type="date" value="{{ today_iso }}" max="{{ today_iso }}"></div>
+      <div class="field"><label for="reference">Cheque, UTR or reference <span class="opt">(optional)</span></label><input id="reference" name="reference" maxlength="60"></div>
+      <div class="field wide-field"><label for="invoice_id">Apply to</label>
+        <select id="invoice_id" name="invoice_id">
+          <option value="">The oldest invoices first (on account)</option>
+          {% for o in info.open %}{% if o.id %}<option value="{{ o.id }}">{{ o.id|inv_no }}, {{ o.open|inr }} open</option>{% endif %}{% endfor %}
+        </select></div>
+      <div class="form-actions wide-field"><button class="btn" type="submit">Record payment</button></div>
+    </form>
+
+    <h2>Recent payments</h2>
+    {% if payments %}
+    <div class="table-wrap">
+    <table class="table compact">
+      <tbody>
+      {% for p in payments %}
+        <tr{% if p.voided %} class="muted-row"{% endif %}>
+          <td>{{ p.paid_on|dmy }}</td>
+          <td>{{ p.mode }}{% if p.reference %}<small>{{ p.reference }}</small>{% endif %}</td>
+          <td>{% if p.invoice_id %}<a href="{% url 'invoice_view' p.invoice_id %}">{{ p.invoice_id|inv_no }}</a>{% else %}On account{% endif %}</td>
+          <td class="num">{% if p.voided %}<s>{{ p.amount|inr }}</s>{% else %}{{ p.amount|inr }}{% endif %}</td>
+          <td class="row-actions">{% if p.voided %}Voided{% else %}
+            <form method="post" action="{% url 'payment_void' p.id %}" class="inline-form" onsubmit="return confirm('Void this payment? The amount goes back on their account.');">
+              {% csrf_token %}<button class="link danger" type="submit">Void</button></form>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}<p class="fine">No payments recorded yet.</p>{% endif %}
+  </section>
+
+  <aside class="today-side">
+    <h2 class="first">Ageing</h2>
+    <dl class="ageing">
+      <div><dt>Not due yet</dt><dd>{{ info.not_due|inr:0 }}</dd></div>
+      <div><dt>1 to 30 days late</dt><dd>{{ info.b1|inr:0 }}</dd></div>
+      <div><dt>31 to 60 days late</dt><dd>{{ info.b2|inr:0 }}</dd></div>
+      <div><dt>Over 60 days late</dt><dd>{{ info.b3|inr:0 }}</dd></div>
+    </dl>
+
+    <h2>Online ordering</h2>
+    {% if r.user and r.user.is_active %}
+      <p>Has a login: <b>{{ r.user.username }}</b>. They order at <code>/shop/</code>.</p>
+    {% else %}
+      <p class="fine">No online login yet. Create one and give them the username and password so they can order directly.</p>
+    {% endif %}
+    <form method="post" action="{% url 'retailer_portal_access' r.id %}" class="portal-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="enable">
+      <label for="pw" class="sr-only">Password</label>
+      <input id="pw" name="password" placeholder="Password (blank = make one)" autocomplete="off">
+      <button class="btn small" type="submit">{% if r.user and r.user.is_active %}Reset password{% else %}Create login{% endif %}</button>
+    </form>
+    {% if r.user and r.user.is_active %}
+    <form method="post" action="{% url 'retailer_portal_access' r.id %}" class="inline-form">
+      {% csrf_token %}<input type="hidden" name="action" value="disable">
+      <button class="link danger" type="submit">Switch online ordering off</button>
+    </form>
+    {% endif %}
+
+    <h2>What they buy (90 days)</h2>
+    {% if top %}
+    <ol class="toplist">{% for t in top %}<li><span>{{ t.name }}</span><b>{{ t.units }}</b></li>{% endfor %}</ol>
+    {% else %}<p class="fine">No purchases in the last 90 days.</p>{% endif %}
+
+    <h2>Recent invoices</h2>
+    {% if invoices %}
+    <ul class="plain">{% for i in invoices %}
+      <li{% if i.status != 'active' %} class="muted-row"{% endif %}><a href="{% url 'invoice_view' i.id %}">{{ i.id|inv_no }}</a> {{ i.created_at|dmy }} <b>{{ i.total|inr:0 }}</b></li>{% endfor %}</ul>
+    {% else %}<p class="fine">No invoices yet.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

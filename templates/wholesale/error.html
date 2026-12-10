@@ -1,0 +1,9 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Page not found</h1>
+  <p>That page doesn't exist, or the record was removed.</p>
+  <p><a class="btn" href="{% url 'dashboard' %}">Back to the overview</a></p>
+</section>
+{% endblock %}

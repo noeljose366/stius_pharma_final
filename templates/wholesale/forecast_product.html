@@ -1,0 +1,55 @@
+{% extends "wholesale/base.html" %}
+{% block title %}{{ med.name }} forecast{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<p class="fine"><a href="{% url 'forecast_view' %}?level={{ level }}{% if simple %}&amp;method=simple{% endif %}">&larr; Back to the plan</a></p>
+<div class="page-head">
+  <div>
+    <h1>{{ med.name }}</h1>
+    <p class="fine">{{ med.generic|default:med.category }}{% if med.supplier %} &middot; {{ med.supplier }}{% endif %}</p>
+  </div>
+  <form method="get" class="plan-sentence no-print">
+    <select name="level" aria-label="Safety cushion">
+      <option value="lean"{% if level == 'lean' %} selected{% endif %}>lean</option>
+      <option value="normal"{% if level == 'normal' %} selected{% endif %}>normal</option>
+      <option value="safe"{% if level == 'safe' %} selected{% endif %}>safe</option>
+    </select>
+    <select name="method" aria-label="Method">
+      <option value="ai"{% if not simple %} selected{% endif %}>AI model</option>
+      <option value="simple"{% if simple %} selected{% endif %}>seasonal average</option>
+    </select>
+    <button class="btn small" type="submit">Update</button>
+  </form>
+</div>
+
+<dl class="kpis">
+  <div><dt>In warehouse</dt><dd>{{ item.stock }}</dd><dd class="sub">{{ item.this_week_left }} still to ship this week</dd></div>
+  <div><dt>Next week, likely</dt><dd>{{ item.likely }}</dd><dd class="sub">Plan for {{ item.plan_for }}</dd></div>
+  <div><dt>Order</dt><dd>{{ item.order_qty }}</dd><dd class="sub">{% if item.pack_size > 1 %}In packs of {{ item.pack_size }}{% else %}Any quantity{% endif %}</dd></div>
+  <div><dt>Method used</dt><dd class="small">{% if item.method == 'ai' %}AI model{% else %}Seasonal average{% endif %}</dd><dd class="sub">{{ item.reason }}</dd></div>
+</dl>
+
+{% if chart %}
+<section class="chart-card">
+  <h2 class="first">Weekly units: last year, this year and next week</h2>
+  {% include "wholesale/_chart.html" with c=chart %}
+</section>
+{% else %}
+<p class="note info">There are no sales for this product yet, so there is nothing to chart.</p>
+{% endif %}
+
+{% if season %}
+<section class="chart-card">
+  <h2>The seasonal pattern the forecast uses</h2>
+  <p class="fine">{{ curve_label }}. A bar above the line means that month usually sells more than average.</p>
+  {% include "wholesale/_chart.html" with c=season %}
+</section>
+{% endif %}
+
+{% if buyers %}
+<section>
+  <h2>How many retailers bought it each week</h2>
+  <p class="fine">Recent weeks, oldest first: {% for b in buyers %}{{ b|floatformat:0 }}{% if not forloop.last %}, {% endif %}{% endfor %}. The model treats a rise in buyers as an early sign of rising demand.</p>
+</section>
+{% endif %}
+{% endblock %}

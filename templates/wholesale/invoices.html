@@ -1,0 +1,47 @@
+{% extends "wholesale/base.html" %}
+{% block title %}Invoices{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Invoices</h1>
+  <div class="head-actions">
+    <a class="btn ghost" href="{% url 'invoices_csv' %}{% if start or end %}?from={{ start }}&to={{ end }}{% endif %}">Download register (CSV)</a>
+    <a class="btn" href="{% url 'new_invoice' %}">New invoice</a>
+  </div>
+</div>
+
+<form class="filters" method="get" role="search">
+  <label class="sr-only" for="q">Search invoices</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Invoice number, retailer, city or GSTIN">
+  <label for="from">From</label><input id="from" name="from" type="date" value="{{ start }}">
+  <label for="to">to</label><input id="to" name="to" type="date" value="{{ end }}">
+  <button class="btn ghost" type="submit">Filter</button>
+</form>
+
+{% if invoices %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr>
+    <th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Retailer</th><th scope="col">Terms</th>
+    <th scope="col" class="num">Total</th><th scope="col">Status</th>
+  </tr></thead>
+  <tbody>
+  {% for i in invoices %}
+    <tr{% if i.status != 'active' %} class="muted-row"{% endif %}>
+      <td><a href="{% url 'invoice_view' i.id %}">{{ i.id|inv_no }}</a></td>
+      <td>{{ i.created_at|dmy }}</td>
+      <td>{{ i.retailer.name }}<small>{{ i.retailer.city }}</small></td>
+      <td>{{ i.terms }}</td>
+      <td class="num">{{ i.total|inr }}</td>
+      <td>{% if i.status == 'active' %}<span class="chip green">Active</span>{% else %}<span class="chip grey">Cancelled</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th scope="row" colspan="4">Active invoices shown</th><td class="num">{{ total|inr }}</td><td></td></tr></tfoot>
+</table>
+</div>
+<p class="fine">Shows the latest 300 matches.</p>
+{% else %}
+<section class="empty-state"><h2>No invoices match.</h2><p>Try a wider date range, or <a href="{% url 'new_invoice' %}">create an invoice</a>.</p></section>
+{% endif %}
+{% endblock %}

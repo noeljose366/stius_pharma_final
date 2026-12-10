@@ -1,0 +1,22 @@
+{% extends "wholesale/portal/base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>My orders</h1>
+  {% if orders %}
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col" class="num">Products</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr><td><a href="{% url 'portal_order' o.id %}">#{{ o.id }}</a></td><td>{{ o.created_at|dmy }}</td><td class="num">{{ o.items.all|length }}</td>
+        <td>{% if o.status == 'placed' %}<span class="chip amber">Waiting for us</span>{% elif o.status == 'invoiced' %}<span class="chip green">Invoiced</span> {% if o.invoice_id %}<a href="{% url 'portal_invoice' o.invoice_id %}">{{ o.invoice_id|inv_no }}</a>{% endif %}{% elif o.status == 'rejected' %}<span class="chip red">Declined</span>{% else %}<span class="chip grey">Cancelled</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <section class="empty-state"><h2>No orders yet.</h2><p><a href="{% url 'portal_home' %}">Place your first order</a>.</p></section>
+  {% endif %}
+</section>
+{% endblock %}
